@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP WebSocket Test Client</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 8px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        #messages { height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; background: #f8f9fa; font-family: monospace; font-size: 12px; }
+        input[type="text"] { padding: 5px; margin: 5px; width: 300px; }
+        .status { font-weight: bold; }
+        .connected { color: green; }
+        .disconnected { color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MCP WebSocket Test Client</h1>
+        
+        <div class="section">
+            <h3>Connection Status</h3>
+            <span id="status" class="status disconnected">Disconnected</span>
+            <br>
+            <button id="connectBtn" onclick="connect()">Connect</button>
+            <button id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+        </div>
+
+        <div class="section">
+            <h3>Subscribe to Resource</h3>
+            <input type="text" id="resourceUri" placeholder="file:///project/src/main.rs" value="file:///project/src/main.rs">
+            <button onclick="subscribeToResource()" id="subscribeBtn" disabled>Subscribe</button>
+        </div>
+
+        <div class="section">
+            <h3>Trigger Notifications (Demo)</h3>
+            <button onclick="triggerResourceChanged()" disabled id="triggerResourceBtn">Trigger Resource Changed</button>
+            <button onclick="triggerResourcesListChanged()" disabled id="triggerResourcesListBtn">Trigger Resources List Changed</button>
+            <button onclick="triggerToolsListChanged()" disabled id="triggerToolsListBtn">Trigger Tools List Changed</button>
+            <button onclick="triggerPromptsListChanged()" disabled id="triggerPromptsListBtn">Trigger Prompts List Changed</button>
+        </div>
+
+        <div class="section">
+            <h3>Messages</h3>
+            <div id="messages"></div>
+            <button onclick="clearMessages()">Clear Messages</button>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let requestId = 1;
+
+        function addMessage(message, type = 'info') {
+            const messages = document.getElementById('messages');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'red' : type === 'sent' ? 'blue' : 'green';
+            messages.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function updateConnectionStatus(connected) {
+            const status = document.getElementById('status');
+            const connectBtn = document.getElementById('connectBtn');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+            const subscribeBtn = document.getElementById('subscribeBtn');
+            const triggerBtns = ['triggerResourceBtn', 'triggerResourcesListBtn', 'triggerToolsListBtn', 'triggerPromptsListBtn'];
+            
+            if (connected) {
+                status.textContent = 'Connected';
+                status.className = 'status connected';
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                subscribeBtn.disabled = false;
+                triggerBtns.forEach(id => document.getElementById(id).disabled = false);
+            } else {
+                status.textContent = 'Disconnected';
+                status.className = 'status disconnected';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                subscribeBtn.disabled = true;
+                triggerBtns.forEach(id => document.getElementById(id).disabled = true);
+            }
+        }
+
+        function connect() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            addMessage(`Connecting to ${wsUrl}...`, 'info');
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                addMessage('WebSocket connected!', 'info');
+                updateConnectionStatus(true);
+            };
+            
+            ws.onmessage = function(event) {
+                addMessage(`Received: ${event.data}`, 'received');
+            };
+            
+            ws.onclose = function() {
+                addMessage('WebSocket disconnected', 'error');
+                updateConnectionStatus(false);
+            };
+            
+            ws.onerror = function(error) {
+                addMessage(`WebSocket error: ${error}`, 'error');
+            };
+        }
+
+        function disconnect() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+        }
+
+        function subscribeToResource() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addMessage('WebSocket not connected', 'error');
+                return;
+            }
+            
+            const uri = document.getElementById('resourceUri').value;
+            const request = {
+                jsonrpc: "2.0",
+                id: requestId++,
+                method: "resources/subscribe",
+                params: { uri: uri }
+            };
+            
+            addMessage(`Sending: ${JSON.stringify(request)}`, 'sent');
+            ws.send(JSON.stringify(request));
+        }
+
+        async function triggerResourceChanged() {
+            const uri = encodeURIComponent(document.getElementById('resourceUri').value);
+            try {
+                const response = await fetch(`/api/demo/trigger-resource-changed/${uri}`, { method: 'POST' });
+                const result = await response.json();
+                addMessage(`Demo API response: ${result.message}`, 'info');
+            } catch (error) {
+                addMessage(`Error triggering resource changed: ${error}`, 'error');
+            }
+        }
+
+        async function triggerResourcesListChanged() {
+            try {
+                const response = await fetch('/api/demo/trigger-resources-list-changed', { method: 'POST' });
+                const result = await response.json();
+                addMessage(`Demo API response: ${result.message}`, 'info');
+            } catch (error) {
+                addMessage(`Error triggering resources list changed: ${error}`, 'error');
+            }
+        }
+
+        async function triggerToolsListChanged() {
+            try {
+                const response = await fetch('/api/demo/trigger-tools-list-changed', { method: 'POST' });
+                const result = await response.json();
+                addMessage(`Demo API response: ${result.message}`, 'info');
+            } catch (error) {
+                addMessage(`Error triggering tools list changed: ${error}`, 'error');
+            }
+        }
+
+        async function triggerPromptsListChanged() {
+            try {
+                const response = await fetch('/api/demo/trigger-prompts-list-changed', { method: 'POST' });
+                const result = await response.json();
+                addMessage(`Demo API response: ${result.message}`, 'info');
+            } catch (error) {
+                addMessage(`Error triggering prompts list changed: ${error}`, 'error');
+            }
+        }
+
+        function clearMessages() {
+            document.getElementById('messages').innerHTML = '';
+        }
+
+        // Initialize on page load
+        updateConnectionStatus(false);
+    </script>
+</body>
+</html>

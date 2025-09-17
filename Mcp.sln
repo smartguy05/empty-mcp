@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mcp", "Api/Mcp.csproj", "{24A1EA2A-212F-4465-8C04-F5747C04A2F0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StdioWrapper", "StdioWrapper\StdioWrapper.csproj", "{9F78C306-FEBB-4560-AA77-59514AF13042}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{24A1EA2A-212F-4465-8C04-F5747C04A2F0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{24A1EA2A-212F-4465-8C04-F5747C04A2F0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{24A1EA2A-212F-4465-8C04-F5747C04A2F0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{24A1EA2A-212F-4465-8C04-F5747C04A2F0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F78C306-FEBB-4560-AA77-59514AF13042}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F78C306-FEBB-4560-AA77-59514AF13042}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F78C306-FEBB-4560-AA77-59514AF13042}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F78C306-FEBB-4560-AA77-59514AF13042}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,80 @@
+### Test Echo Functionality
+POST https://localhost:5001/api/jsonrpc
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "method": "test/echo",
+  "params": {
+    "message": "Hello, MCP Server!"
+  }
+}
+
+### Test Ping Functionality
+POST https://localhost:5001/api/jsonrpc
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": "2",
+  "method": "test/ping",
+  "params": {
+    "clientId": "test-client"
+  }
+}
+
+### Test Initialize
+POST https://localhost:5001/api/jsonrpc
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": "3",
+  "method": "initialize/initialize",
+  "params": {
+    "protocolVersion": "1.0.0",
+    "capabilities": {
+      "tools": true,
+      "resources": true,
+      "prompts": true
+    },
+    "clientInfo": {
+      "name": "Test Client",
+      "version": "1.0.0"
+    }
+  }
+}
+
+### Test Tools List (should return empty for now)
+POST https://localhost:5001/api/jsonrpc
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": "4",
+  "method": "tools/list",
+  "params": {}
+}
+
+### Test Invalid Method (should return error)
+POST https://localhost:5001/api/jsonrpc
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": "5",
+  "method": "invalid/method",
+  "params": {}
+}
+
+### Test Invalid Request Format (should return error)
+POST https://localhost:5001/api/jsonrpc
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": "6",
+  "method": "invalidmethod",
+  "params": {}
+}
